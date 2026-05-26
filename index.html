@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#0f1117"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="description" content="StudyVault – Your personal student file portal"/>
+<title>StudyVault</title>
+<link rel="manifest" href="manifest.json"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0f1117;
+  --bg2: #161b27;
+  --bg3: #1e2538;
+  --card: #1a2035;
+  --card2: #212840;
+  --border: #2a3352;
+  --accent: #4f8ef7;
+  --accent2: #7c6ff7;
+  --accent3: #f7c948;
+  --green: #3dd68c;
+  --red: #f76f72;
+  --orange: #f7944d;
+  --text: #e8ecf5;
+  --text2: #8a94b0;
+  --text3: #5c6580;
+  --shadow: 0 8px 32px rgba(0,0,0,0.45);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
+.light-mode {
+  --bg: #f0f4ff;
+  --bg2: #e4eaf8;
+  --bg3: #d8e0f5;
+  --card: #ffffff;
+  --card2: #f5f8ff;
+  --border: #c8d3f0;
+  --text: #1a2035;
+  --text2: #4a5580;
+  --text3: #8a94b0;
+  --shadow: 0 8px 32px rgba(79,142,247,0.10);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:var(--font-body);font-size:15px;transition:background var(--transition),color var(--transition);}
+/* Scrollbar */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+
+/* ===== APP SHELL ===== */
+#app{display:flex;flex-direction:column;height:100vh;max-width:480px;margin:0 auto;position:relative;overflow:hidden;}
+/* Ambient glow */
+#app::before{content:'';position:fixed;top:-120px;left:50%;transform:translateX(-50%);width:320px;height:320px;background:radial-gradient(circle,rgba(79,142,247,0.18) 0%,transparent 70%);pointer-events:none;z-index:0;}
+#app::after{content:'';position:fixed;bottom:-80px;right:20px;width:200px;height:200px;background:radial-gradient(circle,rgba(124,111,247,0.13) 0%,transparent 70%);pointer-events:none;z-index:0;}
+
+/* ===== HEADER ===== */
+header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;background:var(--bg);border-bottom:1px solid var(--border);}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 18px rgba(79,142,247,0.35);}
+.logo-text{font-family:var(--font-head);font-size:20px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.header-actions{display:flex;gap:8px;}
+.icon-btn{width:38px;height:38px;border-radius:var(--radius-sm);background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all var(--transition);}
+.icon-btn:active{transform:scale(0.93);}
+.icon-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);}
+
+/* ===== BOTTOM NAV ===== */
+nav{position:relative;z-index:10;display:flex;background:var(--bg2);border-top:1px solid var(--border);padding:6px 0 env(safe-area-inset-bottom,6px);}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;cursor:pointer;border:none;background:transparent;color:var(--text3);font-family:var(--font-body);font-size:10px;font-weight:500;transition:color var(--transition);position:relative;}
+.nav-btn .nav-icon{font-size:20px;transition:transform var(--transition);}
+.nav-btn.active{color:var(--accent);}
+.nav-btn.active .nav-icon{transform:translateY(-2px);}
+.nav-btn.active::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:40px;height:2px;background:var(--accent);border-radius:0 0 3px 3px;}
+
+/* ===== PAGES ===== */
+#pages{flex:1;overflow:hidden;position:relative;z-index:1;}
+.page{position:absolute;inset:0;overflow-y:auto;padding:16px 16px 100px;display:none;animation:pageIn 0.3s ease;}
+.page.active{display:block;}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== HOME PAGE ===== */
+.greeting{margin-bottom:18px;}
+.greeting h2{font-family:var(--font-head);font-size:22px;font-weight:800;line-height:1.2;}
+.greeting p{color:var(--text2);font-size:13px;margin-top:3px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 10px;text-align:center;transition:transform var(--transition);}
+.stat-card:active{transform:scale(0.97);}
+.stat-num{font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--accent);}
+.stat-label{font-size:11px;color:var(--text2);margin-top:2px;}
+.section-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;}
+.section-title span{font-size:12px;color:var(--accent);font-family:var(--font-body);font-weight:500;cursor:pointer;}
+.recent-list{display:flex;flex-direction:column;gap:10px;}
+
+/* ===== FILE CARD ===== */
+.file-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;gap:12px;position:relative;overflow:hidden;transition:transform var(--transition),box-shadow var(--transition);}
+.file-card:active{transform:scale(0.98);}
+.file-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px;}
+.file-card.note::before{background:var(--accent);}
+.file-card.photo::before{background:var(--green);}
+.file-card.video::before{background:var(--red);}
+.file-card.pdf::before{background:var(--orange);}
+.file-card.link::before{background:var(--accent2);}
+.file-card.youtube::before{background:#ff0000;}
+.file-card-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.file-card.note .file-card-icon{background:rgba(79,142,247,0.15);}
+.file-card.photo .file-card-icon{background:rgba(61,214,140,0.15);}
+.file-card.video .file-card-icon{background:rgba(247,111,114,0.15);}
+.file-card.pdf .file-card-icon{background:rgba(247,148,77,0.15);}
+.file-card.link .file-card-icon{background:rgba(124,111,247,0.15);}
+.file-card.youtube .file-card-icon{background:rgba(255,0,0,0.12);}
+.file-card-info{flex:1;min-width:0;}
+.file-card-name{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.file-card-meta{font-size:11px;color:var(--text2);margin-top:2px;}
+.file-card-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.note .file-card-badge{background:rgba(79,142,247,0.15);color:var(--accent);}
+.photo .file-card-badge{background:rgba(61,214,140,0.15);color:var(--green);}
+.video .file-card-badge{background:rgba(247,111,114,0.15);color:var(--red);}
+.pdf .file-card-badge{background:rgba(247,148,77,0.15);color:var(--orange);}
+.link .file-card-badge{background:rgba(124,111,247,0.15);color:var(--accent2);}
+.youtube .file-card-badge{background:rgba(255,0,0,0.12);color:#ff4444;}
+.file-actions{display:flex;gap:6px;flex-shrink:0;}
+.file-action-btn{width:30px;height:30px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all var(--transition);}
+.file-action-btn:active{transform:scale(0.9);}
+.file-action-btn.del:active{background:rgba(247,111,114,0.2);color:var(--red);}
+.file-action-btn.share-btn:active{background:rgba(61,214,140,0.2);color:var(--green);}
+
+/* ===== CATEGORIES ===== */
+.cat-scroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:none;}
+.cat-scroll::-webkit-scrollbar{display:none;}
+.cat-chip{flex-shrink:0;padding:7px 16px;border-radius:30px;border:1.5px solid var(--border);background:var(--card);color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all var(--transition);white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.cat-chip.active{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 0 16px rgba(79,142,247,0.35);}
+.cat-chip:active{transform:scale(0.95);}
+
+/* ===== CATEGORIES MANAGE PAGE ===== */
+.cat-manage-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px;}
+.cat-manage-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;}
+.cat-manage-emoji{font-size:22px;width:36px;text-align:center;}
+.cat-manage-name{flex:1;font-weight:600;}
+.cat-manage-count{font-size:12px;color:var(--text2);margin-right:8px;}
+.cat-del-btn{width:30px;height:30px;border-radius:8px;background:rgba(247,111,114,0.1);border:1px solid rgba(247,111,114,0.25);color:var(--red);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:all var(--transition);}
+.cat-del-btn:active{transform:scale(0.9);background:rgba(247,111,114,0.2);}
+.cat-built-in{opacity:0.5;pointer-events:none;}
+
+/* ===== FAB ===== */
+.fab{position:fixed;bottom:80px;right:20px;width:56px;height:56px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 24px rgba(79,142,247,0.45);z-index:20;transition:transform var(--transition),box-shadow var(--transition);}
+.fab:active{transform:scale(0.93);}
+.fab.hidden{display:none;}
+
+/* ===== MODAL / BOTTOM SHEET ===== */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:30;display:none;align-items:flex-end;animation:fadeIn 0.2s ease;}
+.modal-overlay.open{display:flex;}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.bottom-sheet{background:var(--bg2);border-radius:24px 24px 0 0;padding:20px 20px 36px;width:100%;max-height:88vh;overflow-y:auto;animation:slideUp 0.3s cubic-bezier(.4,0,.2,1);}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 20px;}
+.sheet-title{font-family:var(--font-head);font-size:18px;font-weight:800;margin-bottom:18px;}
+
+/* ===== FORM ELEMENTS ===== */
+.form-group{margin-bottom:14px;}
+.form-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;display:block;text-transform:uppercase;letter-spacing:0.5px;}
+.form-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color var(--transition);}
+.form-input:focus{border-color:var(--accent);}
+.form-input::placeholder{color:var(--text3);}
+select.form-input{cursor:pointer;appearance:none;-webkit-appearance:none;}
+textarea.form-input{resize:none;min-height:80px;}
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:4px;}
+.type-btn{padding:12px 6px;border-radius:var(--radius-sm);border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);cursor:pointer;text-align:center;font-size:12px;font-weight:600;transition:all var(--transition);display:flex;flex-direction:column;align-items:center;gap:4px;}
+.type-btn .type-emoji{font-size:22px;}
+.type-btn.active{border-color:var(--accent);background:rgba(79,142,247,0.12);color:var(--accent);}
+.type-btn:active{transform:scale(0.95);}
+.btn-primary{width:100%;padding:14px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--accent),var(--accent2));border:none;color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;cursor:pointer;transition:transform var(--transition),box-shadow var(--transition);box-shadow:0 4px 18px rgba(79,142,247,0.35);}
+.btn-primary:active{transform:scale(0.97);}
+.btn-secondary{width:100%;padding:13px;border-radius:var(--radius-sm);background:transparent;border:1.5px solid var(--border);color:var(--text);font-family:var(--font-body);font-size:14px;font-weight:600;cursor:pointer;transition:all var(--transition);margin-top:8px;}
+.btn-secondary:active{background:var(--bg3);}
+.file-upload-area{border:2px dashed var(--border);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;transition:border-color var(--transition);background:var(--bg3);margin-bottom:4px;}
+.file-upload-area:active,.file-upload-area.drag-over{border-color:var(--accent);background:rgba(79,142,247,0.07);}
+.file-upload-icon{font-size:32px;margin-bottom:8px;}
+.file-upload-text{font-size:13px;color:var(--text2);}
+.file-upload-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+input[type=file]{display:none;}
+
+/* ===== PROFILE PAGE ===== */
+.profile-hero{background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;padding:24px;text-align:center;margin-bottom:18px;position:relative;overflow:hidden;}
+.profile-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:rgba(255,255,255,0.1);border-radius:50%;}
+.profile-hero::after{content:'';position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;background:rgba(255,255,255,0.07);border-radius:50%;}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:rgba(255,255,255,0.25);border:3px solid rgba(255,255,255,0.4);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px;position:relative;z-index:1;cursor:pointer;overflow:hidden;}
+.profile-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.profile-name{font-family:var(--font-head);font-size:20px;font-weight:800;color:#fff;position:relative;z-index:1;}
+.profile-sub{font-size:13px;color:rgba(255,255,255,0.75);margin-top:3px;position:relative;z-index:1;}
+.profile-section{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden;}
+.profile-item{padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:background var(--transition);}
+.profile-item:not(:last-child){border-bottom:1px solid var(--border);}
+.profile-item:active{background:var(--bg3);}
+.profile-item-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+.profile-item-info{flex:1;}
+.profile-item-label{font-weight:600;font-size:14px;}
+.profile-item-value{font-size:12px;color:var(--text2);margin-top:1px;}
+.profile-item-arrow{color:var(--text3);font-size:16px;}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;}
+.toggle{width:44px;height:24px;border-radius:24px;background:var(--bg3);border:1.5px solid var(--border);position:relative;cursor:pointer;transition:background var(--transition);}
+.toggle.on{background:var(--accent);border-color:var(--accent);}
+.toggle::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform var(--transition);}
+.toggle.on::after{transform:translateX(20px);}
+
+/* ===== ABOUT PAGE ===== */
+.about-hero{text-align:center;padding:24px 16px;background:var(--card);border:1px solid var(--border);border-radius:20px;margin-bottom:16px;}
+.about-app-icon{width:72px;height:72px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;box-shadow:0 0 28px rgba(79,142,247,0.4);}
+.about-app-name{font-family:var(--font-head);font-size:24px;font-weight:800;}
+.about-version{font-size:12px;color:var(--text2);margin-top:4px;}
+.about-desc{font-size:13px;color:var(--text2);margin-top:10px;line-height:1.6;}
+.dev-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:14px;}
+.dev-title{font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:12px;}
+.dev-info{display:flex;align-items:center;gap:14px;}
+.dev-avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.dev-name{font-family:var(--font-head);font-size:16px;font-weight:800;}
+.dev-email{font-size:12px;color:var(--accent);margin-top:3px;}
+
+/* ===== SEARCH BAR ===== */
+.search-bar{position:relative;margin-bottom:16px;}
+.search-input{width:100%;background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px 11px 40px;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color var(--transition);}
+.search-input:focus{border-color:var(--accent);}
+.search-input::placeholder{color:var(--text3);}
+.search-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px;}
+
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:40px 20px;color:var(--text2);}
+.empty-icon{font-size:48px;margin-bottom:12px;opacity:0.6;}
+.empty-title{font-family:var(--font-head);font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px;}
+.empty-desc{font-size:13px;line-height:1.6;}
+
+/* ===== TOAST ===== */
+.toast-container{position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:99;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:12px;pointer-events:none;max-width:480px;width:100%;}
+.toast{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 18px;font-size:13px;font-weight:500;box-shadow:var(--shadow);animation:toastIn 0.3s ease;display:flex;align-items:center;gap:8px;pointer-events:auto;}
+.toast.success{border-color:var(--green);color:var(--green);}
+.toast.error{border-color:var(--red);color:var(--red);}
+.toast.info{border-color:var(--accent);color:var(--accent);}
+@keyframes toastIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes toastOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-10px)}}
+
+/* ===== SHIMMER ===== */
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.shimmer{background:linear-gradient(90deg,var(--bg3) 25%,var(--card2) 50%,var(--bg3) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;}
+
+/* ===== MISC ===== */
+.divider{height:1px;background:var(--border);margin:12px 0;}
+.badge-new{background:var(--green);color:#0a1a10;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;text-transform:uppercase;letter-spacing:0.5px;}
+.share-export-row{display:flex;gap:8px;margin-top:8px;}
+.share-export-row .btn-secondary{margin-top:0;flex:1;}
+.thumb-preview{width:100%;max-height:120px;object-fit:cover;border-radius:var(--radius-sm);margin-bottom:10px;display:none;}
+.progress-bar{height:4px;background:var(--bg3);border-radius:4px;overflow:hidden;margin-top:6px;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%;transition:width 0.3s ease;border-radius:4px;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      <div class="logo-text">StudyVault</div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" id="searchToggleBtn" title="Search">🔍</button>
+      <button class="icon-btn" id="darkModeBtn" title="Dark/Light Mode">🌙</button>
+    </div>
+  </header>
+
+  <div id="pages">
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <div id="searchBarHome" style="display:none">
+        <div class="search-bar">
+          <span class="search-icon">🔍</span>
+          <input class="search-input" id="homeSearchInput" placeholder="Search your files..." autocomplete="off"/>
+        </div>
+      </div>
+      <div class="greeting">
+        <h2 id="greetingText">Good morning! 👋</h2>
+        <p id="greetingName">Welcome to StudyVault</p>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-num" id="totalFilesCount">0</div>
+          <div class="stat-label">Total Files</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="totalCatsCount">0</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-num" id="totalSizeDisplay">0B</div>
+          <div class="stat-label">Storage</div>
+        </div>
+      </div>
+      <div class="section-title">Recent Files <span onclick="navigateTo('files')">See all →</span></div>
+      <div class="recent-list" id="recentList"></div>
+    </div>
+
+    <!-- FILES PAGE -->
+    <div class="page" id="page-files">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" id="filesSearchInput" placeholder="Search files..." autocomplete="off"/>
+      </div>
+      <div class="cat-scroll" id="catFilterRow"></div>
+      <div id="filesList"></div>
+    </div>
+
+    <!-- CATEGORIES PAGE -->
+    <div class="page" id="page-categories">
+      <div class="section-title" style="margin-bottom:6px;">My Categories</div>
+      <p style="font-size:13px;color:var(--text2);margin-bottom:16px;">Built-in categories can't be deleted. You can add custom ones.</p>
+      <div class="cat-manage-list" id="catManageList"></div>
+      <button class="btn-primary" onclick="openAddCatSheet()" style="margin-top:4px;">+ Add New Category</button>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profileAvatarBtn" title="Change photo">
+          <span id="profileAvatarEmoji">👤</span>
+          <img id="profileAvatarImg" src="" alt="" style="display:none;"/>
+        </div>
+        <input type="file" id="avatarFileInput" accept="image/*"/>
+        <div class="profile-name" id="profileNameDisplay">Student</div>
+        <div class="profile-sub" id="profileEmailDisplay">Tap to edit your profile</div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-item" onclick="openEditProfile()">
+          <div class="profile-item-icon" style="background:rgba(79,142,247,0.15)">✏️</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Edit Profile</div>
+            <div class="profile-item-value">Name, email, institution</div>
+          </div>
+          <div class="profile-item-arrow">›</div>
+        </div>
+        <div class="toggle-row">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <div class="profile-item-icon" style="background:rgba(247,201,72,0.15);width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;">🌙</div>
+            <div>
+              <div class="profile-item-label">Dark Mode</div>
+              <div class="profile-item-value" style="font-size:12px;color:var(--text2);">Toggle appearance</div>
+            </div>
+          </div>
+          <div class="toggle" id="darkToggle" onclick="toggleDark()"></div>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-item" onclick="exportAllFiles()">
+          <div class="profile-item-icon" style="background:rgba(61,214,140,0.15)">📤</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Export All Data</div>
+            <div class="profile-item-value">Share your vault backup</div>
+          </div>
+          <div class="profile-item-arrow">›</div>
+        </div>
+        <div class="profile-item" onclick="importFiles()">
+          <div class="profile-item-icon" style="background:rgba(124,111,247,0.15)">📥</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Import Data</div>
+            <div class="profile-item-value">Restore from backup</div>
+          </div>
+          <div class="profile-item-arrow">›</div>
+        </div>
+        <input type="file" id="importFileInput" accept=".json"/>
+      </div>
+      <div class="profile-section">
+        <div class="profile-item" onclick="navigateTo('about')">
+          <div class="profile-item-icon" style="background:rgba(247,148,77,0.15)">ℹ️</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">About StudyVault</div>
+            <div class="profile-item-value">Developer info & version</div>
+          </div>
+          <div class="profile-item-arrow">›</div>
+        </div>
+        <div class="profile-item" onclick="clearAllData()">
+          <div class="profile-item-icon" style="background:rgba(247,111,114,0.15)">🗑️</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label" style="color:var(--red)">Clear All Data</div>
+            <div class="profile-item-value">Delete everything</div>
+          </div>
+          <div class="profile-item-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div class="page" id="page-about">
+      <div class="about-hero">
+        <div class="about-app-icon">📚</div>
+        <div class="about-app-name">StudyVault</div>
+        <div class="about-version">Version 1.0.0 · Offline PWA</div>
+        <div class="about-desc">Your personal student file portal — store notes, photos, PDFs, videos, links, and more. All data stays on your device, no internet needed after install.</div>
+      </div>
+      <div class="dev-card">
+        <div class="dev-title">Developer</div>
+        <div class="dev-info">
+          <div class="dev-avatar">👨‍💻</div>
+          <div>
+            <div class="dev-name">Md. Tamim Iqbal</div>
+            <div class="dev-email">tamimjobs01@gmail.com</div>
+          </div>
+        </div>
+      </div>
+      <div class="profile-section">
+        <div class="profile-item">
+          <div class="profile-item-icon" style="background:rgba(79,142,247,0.15)">📱</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Platform</div>
+            <div class="profile-item-value">PWA · Android 10+ · iOS · Desktop</div>
+          </div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon" style="background:rgba(61,214,140,0.15)">🔒</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Privacy</div>
+            <div class="profile-item-value">100% local storage · No cloud · No tracking</div>
+          </div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon" style="background:rgba(247,148,77,0.15)">⚡</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Works Offline</div>
+            <div class="profile-item-value">Full functionality without internet</div>
+          </div>
+        </div>
+        <div class="profile-item">
+          <div class="profile-item-icon" style="background:rgba(124,111,247,0.15)">💾</div>
+          <div class="profile-item-info">
+            <div class="profile-item-label">Storage</div>
+            <div class="profile-item-value">IndexedDB · localStorage · No limits*</div>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px;">*Subject to device storage availability</p>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav>
+    <button class="nav-btn active" data-page="home" onclick="navigateTo('home')">
+      <span class="nav-icon">🏠</span>Home
+    </button>
+    <button class="nav-btn" data-page="files" onclick="navigateTo('files')">
+      <span class="nav-icon">📁</span>Files
+    </button>
+    <button class="nav-btn" data-page="categories" onclick="navigateTo('categories')">
+      <span class="nav-icon">🗂️</span>Categories
+    </button>
+    <button class="nav-btn" data-page="profile" onclick="navigateTo('profile')">
+      <span class="nav-icon">👤</span>Profile
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" id="fabBtn" onclick="openAddFileSheet()">+</button>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+</div>
+
+<!-- MODAL OVERLAYS -->
+<!-- Add File Sheet -->
+<div class="modal-overlay" id="addFileModal" onclick="closeOnBackdrop(event,'addFileModal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Add New File</div>
+    <div class="form-group">
+      <label class="form-label">File Type</label>
+      <div class="type-grid" id="typeGrid"></div>
+    </div>
+    <div class="form-group" id="fileUploadGroup">
+      <label class="form-label">Upload File</label>
+      <div class="file-upload-area" id="fileUploadArea" onclick="document.getElementById('fileInput').click()">
+        <div class="file-upload-icon">📎</div>
+        <div class="file-upload-text">Tap to select a file</div>
+        <div class="file-upload-hint">or drag & drop here</div>
+      </div>
+      <input type="file" id="fileInput"/>
+      <div class="progress-bar" id="uploadProgress" style="display:none"><div class="progress-fill" id="progressFill"></div></div>
+      <img id="thumbPreview" class="thumb-preview" alt=""/>
+    </div>
+    <div class="form-group" id="linkInputGroup" style="display:none">
+      <label class="form-label">URL / Link</label>
+      <input class="form-input" id="linkInput" type="url" placeholder="https://..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="fileTitle" placeholder="Give your file a name..."/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <select class="form-input" id="fileCategorySelect"></select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes (optional)</label>
+      <textarea class="form-input" id="fileNotes" placeholder="Add any notes..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="saveFile()">Save to Vault</button>
+    <button class="btn-secondary" onclick="closeModal('addFileModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Add Category Sheet -->
+<div class="modal-overlay" id="addCatModal" onclick="closeOnBackdrop(event,'addCatModal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">New Category</div>
+    <div class="form-group">
+      <label class="form-label">Emoji Icon</label>
+      <input class="form-input" id="catEmoji" placeholder="e.g. 📖" maxlength="4"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Category Name</label>
+      <input class="form-input" id="catName" placeholder="e.g. Assignments"/>
+    </div>
+    <button class="btn-primary" onclick="saveCategory()">Add Category</button>
+    <button class="btn-secondary" onclick="closeModal('addCatModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- Edit Profile Sheet -->
+<div class="modal-overlay" id="editProfileModal" onclick="closeOnBackdrop(event,'editProfileModal')">
+  <div class="bottom-sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Edit Profile</div>
+    <div class="form-group">
+      <label class="form-label">Your Name</label>
+      <input class="form-input" id="editName" placeholder="e.g. Tamim"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input class="form-input" id="editEmail" type="email" placeholder="your@email.com"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Institution</label>
+      <input class="form-input" id="editInstitution" placeholder="e.g. Dhaka University"/>
+    </div>
+    <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+    <button class="btn-secondary" onclick="closeModal('editProfileModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- View File Sheet -->
+<div class="modal-overlay" id="viewFileModal" onclick="closeOnBackdrop(event,'viewFileModal')">
+  <div class="bottom-sheet" id="viewFileContent">
+    <div class="sheet-handle"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// STUDYVAULT — Full App Logic
+// ============================================================
+
+// ===== STATE =====
+let db; // IndexedDB
+let state = {
+  files: [],
+  categories: [],
+  profile: { name: 'Student', email: '', institution: '' },
+  dark: true,
+  activeFilter: 'all',
+  currentPage: 'home',
+  addFileType: 'note',
+  selectedFileData: null,
+  selectedFileName: '',
+  selectedFileMime: ''
+};
+
+const BUILT_IN_CATS = [
+  { id: 'note', name: 'Notes', emoji: '📝', builtIn: true },
+  { id: 'photo', name: 'Photos', emoji: '🖼️', builtIn: true },
+  { id: 'video', name: 'Video Courses', emoji: '🎬', builtIn: true },
+  { id: 'link', name: 'Course Links', emoji: '🔗', builtIn: true },
+  { id: 'youtube', name: 'YouTube', emoji: '▶️', builtIn: true },
+  { id: 'pdf', name: 'PDFs', emoji: '📄', builtIn: true },
+];
+
+// ===== INDEXEDDB =====
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('StudyVaultDB', 2);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains('files')) {
+        db.createObjectStore('files', { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains('blobs')) {
+        db.createObjectStore('blobs', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => { db = e.target.result; resolve(); };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function dbSaveBlob(id, blob) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction('blobs', 'readwrite');
+    tx.objectStore('blobs').put({ id, blob });
+    tx.oncomplete = res;
+    tx.onerror = rej;
+  });
+}
+
+function dbGetBlob(id) {
+  return new Promise((res) => {
+    const tx = db.transaction('blobs', 'readonly');
+    const req = tx.objectStore('blobs').get(id);
+    req.onsuccess = () => res(req.result ? req.result.blob : null);
+    req.onerror = () => res(null);
+  });
+}
+
+function dbDeleteBlob(id) {
+  return new Promise((res) => {
+    const tx = db.transaction('blobs', 'readwrite');
+    tx.objectStore('blobs').delete(id);
+    tx.oncomplete = res;
+    tx.onerror = res;
+  });
+}
+
+// ===== LOCALSTORAGE =====
+function saveState() {
+  const s = { ...state };
+  delete s.selectedFileData; // don't persist blob data
+  localStorage.setItem('studyvault_state', JSON.stringify(s));
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('studyvault_state');
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state.files = parsed.files || [];
+      state.categories = parsed.categories || [];
+      state.profile = parsed.profile || { name: 'Student', email: '', institution: '' };
+      state.dark = parsed.dark !== undefined ? parsed.dark : true;
+    } else {
+      state.categories = [...BUILT_IN_CATS];
+    }
+    if (!state.categories || state.categories.length === 0) {
+      state.categories = [...BUILT_IN_CATS];
+    }
+  } catch(e) { state.categories = [...BUILT_IN_CATS]; }
+}
+
+// ===== NAVIGATION =====
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const btn = document.querySelector(`.nav-btn[data-page="${page}"]`);
+  if (btn) btn.classList.add('active');
+  state.currentPage = page;
+  const fab = document.getElementById('fabBtn');
+  if (page === 'home' || page === 'files') {
+    fab.classList.remove('hidden');
+  } else {
+    fab.classList.add('hidden');
+  }
+  if (page === 'home') renderHome();
+  if (page === 'files') renderFiles();
+  if (page === 'categories') renderCategories();
+  if (page === 'profile') renderProfile();
+}
+
+// ===== DARK MODE =====
+function applyDark() {
+  document.body.classList.toggle('light-mode', !state.dark);
+  document.getElementById('darkModeBtn').textContent = state.dark ? '🌙' : '☀️';
+  const dt = document.getElementById('darkToggle');
+  if (dt) dt.classList.toggle('on', state.dark);
+}
+function toggleDark() {
+  state.dark = !state.dark;
+  applyDark();
+  saveState();
+}
+
+// ===== GREETING =====
+function updateGreeting() {
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greetingText').textContent = greet + '! 👋';
+  const name = state.profile.name || 'Student';
+  document.getElementById('greetingName').textContent = `Welcome back, ${name}`;
+}
+
+// ===== FORMAT SIZE =====
+function formatSize(bytes) {
+  if (!bytes) return '0 B';
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1048576) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1048576).toFixed(1) + ' MB';
+}
+
+// ===== TYPE META =====
+function getTypeMeta(type) {
+  const map = {
+    note: { emoji: '📝', label: 'Note' },
+    photo: { emoji: '🖼️', label: 'Photo' },
+    video: { emoji: '🎬', label: 'Video' },
+    pdf: { emoji: '📄', label: 'PDF' },
+    link: { emoji: '🔗', label: 'Link' },
+    youtube: { emoji: '▶️', label: 'YouTube' },
+  };
+  // Check custom categories
+  const cat = state.categories.find(c => c.id === type);
+  if (cat) return { emoji: cat.emoji, label: cat.name };
+  return map[type] || { emoji: '📎', label: type };
+}
+
+// ===== RENDER HOME =====
+function renderHome() {
+  updateGreeting();
+  document.getElementById('totalFilesCount').textContent = state.files.length;
+  document.getElementById('totalCatsCount').textContent = state.categories.length;
+  const totalSize = state.files.reduce((a,f) => a + (f.size || 0), 0);
+  document.getElementById('totalSizeDisplay').textContent = formatSize(totalSize);
+
+  const recent = [...state.files].sort((a,b) => b.createdAt - a.createdAt).slice(0, 6);
+  const list = document.getElementById('recentList');
+  if (recent.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No files yet</div><div class="empty-desc">Tap the + button to add your first file</div></div>`;
+  } else {
+    list.innerHTML = recent.map(f => fileCardHTML(f)).join('');
+  }
+}
+
+// ===== FILE CARD HTML =====
+function fileCardHTML(f) {
+  const meta = getTypeMeta(f.type);
+  const date = new Date(f.createdAt).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+  const typeClass = ['note','photo','video','pdf','link','youtube'].includes(f.type) ? f.type : 'note';
+  return `
+  <div class="file-card ${typeClass}" onclick="viewFile('${f.id}')">
+    <div class="file-card-icon">${meta.emoji}</div>
+    <div class="file-card-info">
+      <div class="file-card-name">${escHtml(f.title)}</div>
+      <div class="file-card-meta">${date}${f.size ? ' · ' + formatSize(f.size) : ''}${f.notes ? ' · ' + escHtml(f.notes).substring(0,30) + '...' : ''}</div>
+      <div style="margin-top:4px"><span class="file-card-badge">${meta.label}</span></div>
+    </div>
+    <div class="file-actions" onclick="event.stopPropagation()">
+      <button class="file-action-btn share-btn" onclick="shareFile('${f.id}')" title="Share">📤</button>
+      <button class="file-action-btn del" onclick="deleteFile('${f.id}')" title="Delete">🗑️</button>
+    </div>
+  </div>`;
+}
+
+// ===== RENDER FILES =====
+function renderFiles() {
+  const search = document.getElementById('filesSearchInput').value.toLowerCase();
+  const filter = state.activeFilter;
+  const catRow = document.getElementById('catFilterRow');
+  // Build filter chips
+  const allCats = [{ id: 'all', name: 'All', emoji: '✨' }, ...state.categories];
+  catRow.innerHTML = allCats.map(c => `
+    <div class="cat-chip ${state.activeFilter === c.id ? 'active' : ''}" onclick="setFilter('${c.id}')">
+      ${c.emoji} ${c.name}
+    </div>`).join('');
+
+  let files = state.files.filter(f => {
+    const matchCat = filter === 'all' || f.type === filter;
+    const matchSearch = !search || f.title.toLowerCase().includes(search) || (f.notes||'').toLowerCase().includes(search);
+    return matchCat && matchSearch;
+  }).sort((a,b) => b.createdAt - a.createdAt);
+
+  const list = document.getElementById('filesList');
+  if (files.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No files found</div><div class="empty-desc">Try a different category or search term</div></div>`;
+  } else {
+    list.innerHTML = `<div class="recent-list">${files.map(f => fileCardHTML(f)).join('')}</div>`;
+  }
+}
+
+function setFilter(id) {
+  state.activeFilter = id;
+  renderFiles();
+}
+
+// ===== RENDER CATEGORIES =====
+function renderCategories() {
+  const list = document.getElementById('catManageList');
+  list.innerHTML = state.categories.map(c => {
+    const count = state.files.filter(f => f.type === c.id).length;
+    const builtInClass = c.builtIn ? 'cat-built-in' : '';
+    return `
+    <div class="cat-manage-item">
+      <div class="cat-manage-emoji">${c.emoji}</div>
+      <div class="cat-manage-name">${escHtml(c.name)}</div>
+      <div class="cat-manage-count">${count} file${count !== 1 ? 's' : ''}</div>
+      <button class="cat-del-btn ${builtInClass}" onclick="deleteCategory('${c.id}')" ${c.builtIn ? 'disabled' : ''} title="${c.builtIn ? 'Built-in category' : 'Delete'}">🗑️</button>
+    </div>`;
+  }).join('');
+}
+
+// ===== RENDER PROFILE =====
+function renderProfile() {
+  const p = state.profile;
+  document.getElementById('profileNameDisplay').textContent = p.name || 'Student';
+  document.getElementById('profileEmailDisplay').textContent = p.email || p.institution || 'Tap to edit your profile';
+  const dt = document.getElementById('darkToggle');
+  if (dt) dt.classList.toggle('on', state.dark);
+}
+
+// ===== ADD FILE =====
+const FILE_TYPES = [
+  { id: 'note', emoji: '📝', label: 'Note' },
+  { id: 'photo', emoji: '🖼️', label: 'Photo' },
+  { id: 'video', emoji: '🎬', label: 'Video' },
+  { id: 'pdf', emoji: '📄', label: 'PDF' },
+  { id: 'link', emoji: '🔗', label: 'Link' },
+  { id: 'youtube', emoji: '▶️', label: 'YouTube' },
+];
+
+function openAddFileSheet() {
+  state.addFileType = 'note';
+  state.selectedFileData = null;
+  state.selectedFileName = '';
+  state.selectedFileMime = '';
+  // Build type grid with built-in + custom
+  const allTypes = [
+    ...FILE_TYPES,
+    ...state.categories.filter(c => !c.builtIn).map(c => ({ id: c.id, emoji: c.emoji, label: c.name }))
+  ];
+  document.getElementById('typeGrid').innerHTML = allTypes.map(t => `
+    <button class="type-btn ${t.id === 'note' ? 'active' : ''}" onclick="selectType('${t.id}')">
+      <span class="type-emoji">${t.emoji}</span>${t.label}
+    </button>`).join('');
+  document.getElementById('fileTitle').value = '';
+  document.getElementById('fileNotes').value = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('thumbPreview').style.display = 'none';
+  document.getElementById('thumbPreview').src = '';
+  document.getElementById('uploadProgress').style.display = 'none';
+  // Fill category select
+  const sel = document.getElementById('fileCategorySelect');
+  sel.innerHTML = state.categories.map(c => `<option value="${c.id}">${c.emoji} ${c.name}</option>`).join('');
+  sel.value = 'note';
+  updateTypeUI('note');
+  // Populate file accept based on type
+  openModal('addFileModal');
+}
+
+function selectType(typeId) {
+  state.addFileType = typeId;
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  // Sync category select
+  const sel = document.getElementById('fileCategorySelect');
+  if ([...sel.options].some(o => o.value === typeId)) sel.value = typeId;
+  updateTypeUI(typeId);
+}
+
+function updateTypeUI(type) {
+  const needsFile = ['photo', 'video', 'pdf', 'note'].includes(type) || !['link','youtube'].includes(type);
+  const isLink = ['link','youtube'].includes(type);
+  document.getElementById('fileUploadGroup').style.display = isLink ? 'none' : '';
+  document.getElementById('linkInputGroup').style.display = isLink ? '' : 'none';
+  if (document.getElementById('linkInput')) document.getElementById('linkInput').value = '';
+  // Accept type
+  const fi = document.getElementById('fileInput');
+  if (type === 'photo') fi.accept = 'image/*';
+  else if (type === 'video') fi.accept = 'video/*';
+  else if (type === 'pdf') fi.accept = 'application/pdf';
+  else fi.accept = '*/*';
+}
+
+document.getElementById('fileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  state.selectedFileName = file.name;
+  state.selectedFileMime = file.type;
+  if (!document.getElementById('fileTitle').value) {
+    document.getElementById('fileTitle').value = file.name.replace(/\.[^.]+$/, '');
+  }
+  document.getElementById('uploadProgress').style.display = 'block';
+  document.getElementById('progressFill').style.width = '0%';
+  // Read file
+  const reader = new FileReader();
+  reader.onprogress = (e) => {
+    if (e.lengthComputable) {
+      document.getElementById('progressFill').style.width = (e.loaded/e.total*80) + '%';
+    }
+  };
+  reader.onload = async (ev) => {
+    state.selectedFileData = ev.target.result;
+    document.getElementById('progressFill').style.width = '100%';
+    setTimeout(() => document.getElementById('uploadProgress').style.display = 'none', 600);
+    // Show thumb for images
+    if (file.type.startsWith('image/')) {
+      const t = document.getElementById('thumbPreview');
+      t.src = ev.target.result;
+      t.style.display = 'block';
+    }
+  };
+  reader.readAsDataURL(file);
+});
+
+// Drag and drop
+const fua = document.getElementById('fileUploadArea');
+fua.addEventListener('dragover', e => { e.preventDefault(); fua.classList.add('drag-over'); });
+fua.addEventListener('dragleave', () => fua.classList.remove('drag-over'));
+fua.addEventListener('drop', e => {
+  e.preventDefault();
+  fua.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) {
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    document.getElementById('fileInput').files = dt.files;
+    document.getElementById('fileInput').dispatchEvent(new Event('change'));
+  }
+});
+
+async function saveFile() {
+  const title = document.getElementById('fileTitle').value.trim();
+  const type = state.addFileType;
+  const notes = document.getElementById('fileNotes').value.trim();
+  const cat = document.getElementById('fileCategorySelect').value;
+
+  if (!title) { toast('Please enter a title', 'error'); return; }
+
+  const isLink = ['link','youtube'].includes(type);
+  let url = '';
+  if (isLink) {
+    url = document.getElementById('linkInput').value.trim();
+    if (!url) { toast('Please enter a URL', 'error'); return; }
+  }
+
+  const id = 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+  const fileObj = {
+    id, title, type: cat || type, notes, createdAt: Date.now(),
+    size: 0, hasBlob: false, url: '', mimeType: '', originalName: ''
+  };
+
+  if (isLink) {
+    fileObj.url = url;
+  } else if (state.selectedFileData) {
+    // Store blob in IndexedDB
+    try {
+      const blob = dataURItoBlob(state.selectedFileData);
+      await dbSaveBlob(id, blob);
+      fileObj.hasBlob = true;
+      fileObj.size = blob.size;
+      fileObj.mimeType = state.selectedFileMime;
+      fileObj.originalName = state.selectedFileName;
+    } catch(e) {
+      toast('File too large for storage', 'error');
+      return;
+    }
+  }
+
+  state.files.push(fileObj);
+  saveState();
+  closeModal('addFileModal');
+  toast('File saved to vault! 🎉', 'success');
+  if (state.currentPage === 'home') renderHome();
+  if (state.currentPage === 'files') renderFiles();
+}
+
+function dataURItoBlob(dataURI) {
+  const parts = dataURI.split(',');
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const bstr = atob(parts[1]);
+  const u8arr = new Uint8Array(bstr.length);
+  for (let i = 0; i < bstr.length; i++) u8arr[i] = bstr.charCodeAt(i);
+  return new Blob([u8arr], { type: mime });
+}
+
+// ===== VIEW FILE =====
+async function viewFile(id) {
+  const f = state.files.find(x => x.id === id);
+  if (!f) return;
+  const meta = getTypeMeta(f.type);
+  const date = new Date(f.createdAt).toLocaleDateString('en-GB', { day:'2-digit', month:'short', year:'numeric' });
+
+  let mediaHTML = '';
+  if (f.url) {
+    if (f.type === 'youtube') {
+      const vidId = extractYTId(f.url);
+      if (vidId) {
+        mediaHTML = `<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;margin-bottom:14px;">
+          <iframe src="https://www.youtube.com/embed/${vidId}" style="position:absolute;inset:0;width:100%;height:100%;border:none;" allowfullscreen></iframe>
+        </div>`;
+      } else {
+        mediaHTML = `<a href="${escHtml(f.url)}" target="_blank" style="display:block;background:var(--bg3);border-radius:10px;padding:12px 16px;margin-bottom:14px;color:var(--accent);word-break:break-all;">${escHtml(f.url)}</a>`;
+      }
+    } else {
+      mediaHTML = `<a href="${escHtml(f.url)}" target="_blank" style="display:flex;align-items:center;gap:10px;background:var(--bg3);border-radius:10px;padding:12px 16px;margin-bottom:14px;color:var(--accent);">
+        <span style="font-size:20px;">🔗</span><span style="word-break:break-all;font-size:13px;">${escHtml(f.url)}</span>
+      </a>`;
+    }
+  } else if (f.hasBlob) {
+    const blob = await dbGetBlob(id);
+    if (blob) {
+      const objUrl = URL.createObjectURL(blob);
+      if (f.mimeType.startsWith('image/')) {
+        mediaHTML = `<img src="${objUrl}" style="width:100%;border-radius:12px;margin-bottom:14px;max-height:260px;object-fit:cover;" />`;
+      } else if (f.mimeType.startsWith('video/')) {
+        mediaHTML = `<video src="${objUrl}" controls style="width:100%;border-radius:12px;margin-bottom:14px;max-height:260px;" />`;
+      } else if (f.mimeType === 'application/pdf') {
+        mediaHTML = `<embed src="${objUrl}" type="application/pdf" style="width:100%;height:300px;border-radius:12px;margin-bottom:14px;" />`;
+      } else {
+        mediaHTML = `<div style="background:var(--bg3);border-radius:10px;padding:14px;margin-bottom:14px;text-align:center;">
+          <div style="font-size:36px;margin-bottom:8px;">📎</div>
+          <div style="font-size:13px;color:var(--text2);">${escHtml(f.originalName || f.title)}</div>
+          <a href="${objUrl}" download="${escHtml(f.originalName || f.title)}" style="display:inline-block;margin-top:10px;padding:8px 18px;border-radius:8px;background:var(--accent);color:#fff;font-size:13px;text-decoration:none;">⬇️ Download</a>
+        </div>`;
+      }
+    }
+  }
+
+  document.getElementById('viewFileContent').innerHTML = `
+    <div class="sheet-handle"></div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+      <div style="font-size:28px;">${meta.emoji}</div>
+      <div>
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:800;">${escHtml(f.title)}</div>
+        <div style="font-size:12px;color:var(--text2);">${meta.label} · ${date}${f.size ? ' · ' + formatSize(f.size) : ''}</div>
+      </div>
+    </div>
+    ${mediaHTML}
+    ${f.notes ? `<div style="background:var(--bg3);border-radius:10px;padding:12px 14px;margin-bottom:14px;"><div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:6px;">Notes</div><div style="font-size:14px;line-height:1.6;color:var(--text2);">${escHtml(f.notes)}</div></div>` : ''}
+    <div class="share-export-row">
+      <button class="btn-secondary" onclick="shareFile('${f.id}')">📤 Share</button>
+      <button class="btn-secondary" onclick="deleteFile('${f.id}');closeModal('viewFileModal')" style="color:var(--red);border-color:rgba(247,111,114,0.4);">🗑️ Delete</button>
+    </div>
+    <button class="btn-secondary" onclick="closeModal('viewFileModal')">Close</button>
+  `;
+  openModal('viewFileModal');
+}
+
+function extractYTId(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+// ===== DELETE FILE =====
+async function deleteFile(id) {
+  if (!confirm('Delete this file?')) return;
+  state.files = state.files.filter(f => f.id !== id);
+  await dbDeleteBlob(id);
+  saveState();
+  toast('File deleted', 'info');
+  if (state.currentPage === 'home') renderHome();
+  if (state.currentPage === 'files') renderFiles();
+}
+
+// ===== SHARE FILE =====
+async function shareFile(id) {
+  const f = state.files.find(x => x.id === id);
+  if (!f) return;
+  const meta = getTypeMeta(f.type);
+  let shareData = { title: f.title, text: `${meta.emoji} ${f.title}\n${f.notes || ''}\nShared from StudyVault` };
+  if (f.url) shareData.url = f.url;
+  if (f.hasBlob && !f.url) {
+    const blob = await dbGetBlob(id);
+    if (blob && navigator.canShare && navigator.canShare({ files: [new File([blob], f.originalName || f.title, { type: f.mimeType })] })) {
+      shareData.files = [new File([blob], f.originalName || f.title, { type: f.mimeType })];
+    }
+  }
+  if (navigator.share) {
+    try { await navigator.share(shareData); }
+    catch(e) { if (e.name !== 'AbortError') toast('Could not share', 'error'); }
+  } else {
+    // Fallback: copy URL or download
+    if (f.url) {
+      await navigator.clipboard.writeText(f.url);
+      toast('Link copied to clipboard!', 'success');
+    } else if (f.hasBlob) {
+      const blob = await dbGetBlob(id);
+      if (blob) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = f.originalName || f.title;
+        a.click();
+        toast('File downloaded for sharing!', 'success');
+      }
+    } else {
+      toast('Nothing to share for this file type', 'info');
+    }
+  }
+}
+
+// ===== CATEGORIES =====
+function openAddCatSheet() {
+  document.getElementById('catEmoji').value = '';
+  document.getElementById('catName').value = '';
+  openModal('addCatModal');
+}
+
+function saveCategory() {
+  const emoji = document.getElementById('catEmoji').value.trim() || '📁';
+  const name = document.getElementById('catName').value.trim();
+  if (!name) { toast('Enter a category name', 'error'); return; }
+  const id = 'cat_' + Date.now();
+  state.categories.push({ id, name, emoji, builtIn: false });
+  saveState();
+  closeModal('addCatModal');
+  renderCategories();
+  toast(`Category "${name}" added!`, 'success');
+}
+
+function deleteCategory(id) {
+  const cat = state.categories.find(c => c.id === id);
+  if (!cat || cat.builtIn) return;
+  const count = state.files.filter(f => f.type === id).length;
+  const msg = count > 0
+    ? `Delete "${cat.name}"? This category has ${count} file(s). They will keep the category label but category will be removed.`
+    : `Delete category "${cat.name}"?`;
+  if (!confirm(msg)) return;
+  state.categories = state.categories.filter(c => c.id !== id);
+  saveState();
+  renderCategories();
+  toast('Category deleted', 'info');
+}
+
+// ===== PROFILE =====
+function openEditProfile() {
+  const p = state.profile;
+  document.getElementById('editName').value = p.name || '';
+  document.getElementById('editEmail').value = p.email || '';
+  document.getElementById('editInstitution').value = p.institution || '';
+  openModal('editProfileModal');
+}
+
+function saveProfile() {
+  state.profile.name = document.getElementById('editName').value.trim() || 'Student';
+  state.profile.email = document.getElementById('editEmail').value.trim();
+  state.profile.institution = document.getElementById('editInstitution').value.trim();
+  saveState();
+  renderProfile();
+  closeModal('editProfileModal');
+  toast('Profile saved!', 'success');
+}
+
+// Avatar
+document.getElementById('profileAvatarBtn').addEventListener('click', () => {
+  document.getElementById('avatarFileInput').click();
+});
+document.getElementById('avatarFileInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    state.profile.avatar = ev.target.result;
+    saveState();
+    renderProfile();
+    updateAvatarUI();
+    toast('Profile photo updated!', 'success');
+  };
+  reader.readAsDataURL(file);
+});
+
+function updateAvatarUI() {
+  const img = document.getElementById('profileAvatarImg');
+  const emoji = document.getElementById('profileAvatarEmoji');
+  if (state.profile.avatar) {
+    img.src = state.profile.avatar;
+    img.style.display = 'block';
+    emoji.style.display = 'none';
+  } else {
+    img.style.display = 'none';
+    emoji.style.display = '';
+  }
+}
+
+// ===== EXPORT / IMPORT =====
+async function exportAllFiles() {
+  toast('Preparing export...', 'info');
+  const exportData = {
+    version: '1.0',
+    exportedAt: Date.now(),
+    profile: state.profile,
+    categories: state.categories,
+    files: state.files,
+    blobs: []
+  };
+  // Export blobs
+  for (const f of state.files) {
+    if (f.hasBlob) {
+      const blob = await dbGetBlob(f.id);
+      if (blob) {
+        const b64 = await blobToBase64(blob);
+        exportData.blobs.push({ id: f.id, data: b64, mimeType: f.mimeType });
+      }
+    }
+  }
+  const json = JSON.stringify(exportData);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `StudyVault_backup_${Date.now()}.json`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'StudyVault Backup', files: [new File([blob], a.download, { type: 'application/json' })] });
+    } catch(e) { a.click(); }
+  } else { a.click(); }
+  toast('Export ready!', 'success');
+}
+
+function blobToBase64(blob) {
+  return new Promise((res) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(blob);
+  });
+}
+
+function importFiles() {
+  document.getElementById('importFileInput').click();
+}
+
+document.getElementById('importFileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.files || !data.categories) throw new Error('Invalid backup');
+      if (!confirm(`Import ${data.files.length} files and ${data.categories.length} categories? This will merge with existing data.`)) return;
+      // Merge categories
+      data.categories.forEach(c => {
+        if (!state.categories.find(x => x.id === c.id)) state.categories.push(c);
+      });
+      // Merge files
+      const existingIds = new Set(state.files.map(f => f.id));
+      for (const f of data.files) {
+        if (!existingIds.has(f.id)) {
+          state.files.push(f);
+          // Restore blob
+          const blobData = (data.blobs || []).find(b => b.id === f.id);
+          if (blobData) {
+            const blob = dataURItoBlob(blobData.data);
+            await dbSaveBlob(f.id, blob);
+          }
+        }
+      }
+      saveState();
+      toast(`Imported ${data.files.length} files!`, 'success');
+      if (state.currentPage === 'home') renderHome();
+      if (state.currentPage === 'files') renderFiles();
+    } catch(e) {
+      toast('Invalid backup file', 'error');
+    }
+  };
+  reader.readAsText(file);
+});
+
+// ===== CLEAR DATA =====
+function clearAllData() {
+  if (!confirm('⚠️ Delete ALL files and data? This cannot be undone.')) return;
+  if (!confirm('Are you absolutely sure? All your files will be lost.')) return;
+  state.files = [];
+  state.categories = [...BUILT_IN_CATS];
+  state.profile = { name: 'Student', email: '', institution: '' };
+  const tx = db.transaction('blobs', 'readwrite');
+  tx.objectStore('blobs').clear();
+  saveState();
+  renderHome();
+  toast('All data cleared', 'info');
+}
+
+// ===== SEARCH =====
+document.getElementById('searchToggleBtn').addEventListener('click', () => {
+  const sb = document.getElementById('searchBarHome');
+  const shown = sb.style.display !== 'none';
+  sb.style.display = shown ? 'none' : 'block';
+  if (!shown) document.getElementById('homeSearchInput').focus();
+});
+
+document.getElementById('homeSearchInput').addEventListener('input', (e) => {
+  const q = e.target.value.toLowerCase();
+  const filtered = state.files.filter(f => f.title.toLowerCase().includes(q) || (f.notes||'').toLowerCase().includes(q));
+  const list = document.getElementById('recentList');
+  if (!q) { renderHome(); return; }
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">No results</div></div>`;
+  } else {
+    list.innerHTML = filtered.slice(0,10).map(f => fileCardHTML(f)).join('');
+  }
+});
+
+document.getElementById('filesSearchInput').addEventListener('input', () => renderFiles());
+
+// ===== MODAL UTILS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+function closeOnBackdrop(e, id) {
+  if (e.target === document.getElementById(id)) closeModal(id);
+}
+
+// ===== TOAST =====
+function toast(msg, type = 'info') {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const tc = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `${icons[type]} ${msg}`;
+  tc.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'toastOut 0.3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, 2800);
+}
+
+// ===== HTML ESCAPE =====
+function escHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ===== INIT =====
+async function init() {
+  await initDB();
+  loadState();
+  applyDark();
+  updateAvatarUI();
+  renderHome();
+  renderFiles();
+  renderCategories();
+  // Service Worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+
+init();
+</script>
+</body>
+</html>
